@@ -31,11 +31,30 @@ const TimeWheelPicker = ({ hours = 1, minutes = 0, onTimeChange }) => {
         }
     }
 
+    const formateSelectedTime = (h,m) => {
+        const parts = [];
+
+        if ( h > 0 ) {
+            parts.push(`${h} ${h === 1 ? 'hour' : 'hours'}`);
+        }
+
+        if ( m > 0 ) {
+            parts.push(`${m} ${m === 1 ? 'minute' : 'minutes'}`);
+        }
+
+        if ( parts.length === 0) {
+            return '0 minutes';
+        }
+
+        return parts.join ('and');
+    }
+
     return (
         <View style={styles.container}>
             <Text style={styles.selectedText}>
-                Selected Time: {hour.toString().padStart(2, '0')}:
-                {(minute ?? 0).toString().padStart(2, '0')}
+                Selected Time: {formateSelectedTime(hour, minute ?? 0)}
+                {/* {hour.toString().padStart(2, '0')}:
+                {(minute ?? 0).toString().padStart(2, '0')} */}
             </Text>
 
             <View style={styles.wheelRow}>
