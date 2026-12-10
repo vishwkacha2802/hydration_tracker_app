@@ -117,8 +117,8 @@ const Home = () => {
 
     const currentWater = waterHistory[selectedDate] ?? 0;
     const glassCount = Math.floor(currentWater / 200);
-    const [targetWater, setTargetWater] = useState('2000'); // default value for targetWater
-    const [ tempTarget, setTempTarget ] = useState(''); // stores the target value in this for updating the value into the ui at last 
+    const [targetWater, setTargetWater] = useState(2000); // default value for targetWater
+    const [tempTarget, setTempTarget] = useState(''); // stores the target value in this for updating the value into the ui at last 
 
     const OpenModal = () => {
         setTempTarget(String(targetWater));
@@ -127,16 +127,16 @@ const Home = () => {
 
     const [targetWaterModal, setTargetWaterModal] = useState(false);
     const progress = Math.min(currentWater / targetWater, 1);
-    
+
     // for alarm 
     const [modalVisible, setModalVisible] = useState(false);
     const [drinkAmount, setDrinkAmount] = useState('200ml');
     // const [selectedInterval, setSelectedInterval] = useState(60);
     const [activeTimerId, setActiveTimerId] = useState(null);
-    
+
     const [wakeModalVisible, setWakeModalVisible] = useState(false);
     const [sleepModalVisible, setSleepModalVisible] = useState(false);
-    
+
     // const intervalOptions = [
     //     { label: '30min', minutes: 30 },
     //     { label: '1h', minutes: 60 },
@@ -287,11 +287,20 @@ const Home = () => {
     const handleSaveWakeHour = async () => {
         await saveItem('wake_hour', wakeHour);
         setWakeModalVisible(false);
+        Alert.alert(
+            'Wake Hour Set!',
+            `Wake Hour set at ${wakeHour} AM`
+        )
     };
+
 
     const handleSaveSleepHour = async () => {
         await saveItem('sleep_hour', sleepHour);
         setSleepModalVisible(false);
+        Alert.alert(
+            'Sleep Hour Set!',
+            `Sleep Hour set at ${sleepHour} PM`
+        )
     };
 
     return (
@@ -419,10 +428,11 @@ const Home = () => {
                                         }}
                                     />
 
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => setTargetWaterModal(true)}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => setTargetWaterModal(true)} style={{flexDirection: 'row', gap: 5}}>
                                         <Text style={styles.circleText2} >
                                             {targetWater} ml
                                         </Text>
+                                        <Ionicons name='pencil' size={16} color='#0284C7'/>
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -749,18 +759,18 @@ const styles = StyleSheet.create({
     addWater: {
         flex: 1,
         flexDirection: 'row',
-        // justifyContent: 'space-between',
-        gap: 15,
+        justifyContent: 'space-between',
         padding: 20,
         backgroundColor: '#D6F3FA',
         borderRadius: 20,
         marginHorizontal: 15,
         alignItems: 'center',
+        gap: 20,
     },
 
     addWaterTitle: {
-        gap: 60,
-        // flex: 1,
+        gap: 20,
+        flex: 1,
         // justifyContent: 'space-between',
     },
 
@@ -803,6 +813,7 @@ const styles = StyleSheet.create({
     },
 
     circleContainer: {
+        // flex: 1,
         // margin: 10,
         marginRight: 20,
         alignItems: 'center',

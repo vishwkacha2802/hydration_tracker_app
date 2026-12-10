@@ -76,7 +76,7 @@ function App() {
 
     // this is the tab navigation for navigating through the tabs in bottom/top
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+      <StatusBar />
       {/* <HydrationNotification /> */}
       <NavigationContainer>
         <Tab.Navigator screenOptions={({ route }) => ({
