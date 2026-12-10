@@ -9,6 +9,7 @@ import Header from '../components/Header';
 import Footer from '../components/Footer';
 import Tracker from '../components/Tracker';
 import AlarmButtons from '../components/AlarmButtons';
+// import { stopAllReminders } from '../services/HydrationNotification';
 
 // images 
 const alarm = require('../assets/images/alarm.png');
@@ -59,19 +60,27 @@ const Alarm = () => {
     // };
 
     useFocusEffect(
-        useCallback(() => {
-            const loadAlarmData = async () => {
-                const history = await getItem('hydration_history');
-                setCurrentWater(history?.[todayStr] ?? 0);
+    useCallback(() => {
+        const loadAlarmData = async () => {
+            const history = await getItem('hydration_history');
+            setCurrentWater(history?.[todayStr] ?? 0);
 
-                const alarmsList = await getItem('user_alarms');
-                if (alarmsList) {
-                    setSavedAlarms(alarmsList);
-                }
-            };
-            loadAlarmData();
-        }, [todayStr])
-    );
+            const alarmsList = await getItem('user_alarms');
+            setSavedAlarms(alarmsList || []); // Always update state, even if null
+        };
+        loadAlarmData();
+    }, [todayStr])
+);
+
+    const handleAlarmDelete = async (alarmId) => {
+        try {
+            const updatedAlarms = savedAlarms.filter((alarm) => alarm.id !== alarmId);
+            setSavedAlarms(updatedAlarms);
+            await saveItem('user_alarms', updatedAlarms); // Note the 's' in 'user_alarms'
+        } catch (e) {
+            console.error('Error deleting alarm', e);
+        }
+    };
 
     return (
         <SafeAreaView style={styles.container}>
@@ -141,7 +150,8 @@ const Alarm = () => {
                                             nextTriggerTime={item.nextTriggerTime}
                                             intervalMs={item.intervalMs}
                                             intervalMinutes={item.intervalMinutes}
-                                            // onDelete={handleAlarmDelete}
+                                            onDelete={handleAlarmDelete}
+                                        // onDelete={handleStopAlarm}
                                         // onDelete={handleAlarmDelete}
                                         />
                                     ))}

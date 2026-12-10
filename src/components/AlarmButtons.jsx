@@ -3,6 +3,7 @@ import React from 'react';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { stopAllReminders } from '../services/HydrationNotification';
 import CountdownTimer from './CountdownTimer'; // Default import (matching Alarm.jsx)
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const AlarmButtons = ({
     id,
@@ -21,6 +22,11 @@ const AlarmButtons = ({
 
     const handleStopAlarm = async () => {
         await stopAllReminders();
+
+        const checkStorage = await AsyncStorage.getItem('user_alarm');
+        console.log('Storage after delete: ', checkStorage, id);
+        console.log('ON_DELETE PROP EXISTS?:', !!onDelete, 'ID:', id);
+
         if (onDelete) {
             onDelete(id);
         }

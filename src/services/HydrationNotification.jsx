@@ -7,6 +7,7 @@ import notifee, {
     AuthorizationStatus,
     AndroidNotificationSetting,
 } from '@notifee/react-native';
+import { saveItem, getItem, removeItem } from '../utlis/storage.js';
 
 const CHANNEL_ID = 'hydration_reminders';
 
@@ -121,4 +122,5 @@ export const stopAllReminders = async (silent = false) => {
     } else if (!silent) {
         Alert.alert('Stopped', 'No hydration reminders are active.');
     }
+    await removeItem('user_alarms');
 };
