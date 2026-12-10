@@ -128,6 +128,19 @@ const Home = () => {
     const [targetWaterModal, setTargetWaterModal] = useState(false);
     const progress = Math.min(currentWater / targetWater, 1);
 
+    const handleTargetChange = (text) => {
+        const cleanNumber = text.replace(/[^0-9]/g, '');
+        setTempTarget(cleanNumber);
+    }
+
+    const handleSaveTarget = () => {
+        const parsed = parseInt(targetInput, 10);
+        if ( parsed > 0 ) {
+            setTargetWater(parsed);
+        }
+        setTargetWaterModal(false);
+    }
+
     // for alarm 
     const [modalVisible, setModalVisible] = useState(false);
     const [drinkAmount, setDrinkAmount] = useState('200ml');
@@ -428,7 +441,7 @@ const Home = () => {
                                         }}
                                     />
 
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => setTargetWaterModal(true)} style={{flexDirection: 'row', gap: 5}}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true);}} style={{flexDirection: 'row', gap: 5}}>
                                         <Text style={styles.circleText2} >
                                             {targetWater} ml
                                         </Text>
@@ -449,7 +462,7 @@ const Home = () => {
                                         Target Amount (ml)
                                     </Text>
 
-                                    <TextInput value={tempTarget} keyboardType='numeric' style={styles.input} onChangeText={setTempTarget} placeholder='e.g. 2500' placeholderTextColor={'gray'} />
+                                    <TextInput value={tempTarget} keyboardType='numeric' style={styles.input} onChangeText={handleTargetChange} placeholder='e.g. 2500' placeholderTextColor={'gray'} />
 
                                     <View style={styles.modalButtons}>
                                         <TouchableOpacity activeOpacity={0.7} style={styles.cancelBtn} onPress={() => setTargetWaterModal(false)}>
