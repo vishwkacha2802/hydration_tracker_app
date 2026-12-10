@@ -1,15 +1,27 @@
 import { StyleSheet, Text, View, Image, Pressable, TouchableOpacity } from 'react-native';
 import React from 'react';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { TextCursorInput } from 'lucide-react';
 import { stopAllReminders } from '../services/HydrationNotification';
+import CountdownTimer from './CountdownTimer'; // Default import (matching Alarm.jsx)
 
-const AlarmButtons = ({ id, onDelete, logo = null, title = '', subTitle = '', text = '', image, size, color }) => {
+const AlarmButtons = ({
+    id,
+    onDelete,
+    logo = null,
+    title = '',
+    subTitle = '',
+    text = '',
+    image,
+    size,
+    color,
+    nextTriggerTime,
+    intervalMs,
+    intervalMinutes,
+}) => {
 
     const handleStopAlarm = async () => {
         await stopAllReminders();
-        // Also update any local UI state in Home.jsx if you show an active reminder card
-        if ( onDelete ) {
+        if (onDelete) {
             onDelete(id);
         }
     };
@@ -26,9 +38,18 @@ const AlarmButtons = ({ id, onDelete, logo = null, title = '', subTitle = '', te
                     <Text style={styles.title}>
                         {title}
                     </Text>
-                    <Text style={styles.subTitle}>
-                        {subTitle}
-                    </Text>
+
+                    {/* Show live countdown if timer props exist, otherwise fallback to subTitle */}
+                    {nextTriggerTime || intervalMinutes ? (
+                        <CountdownTimer
+                            nextTriggerTime={nextTriggerTime}
+                            intervalMs={intervalMs}
+                            intervalMinutes={intervalMinutes}
+                            style={styles.timerText}
+                        />
+                    ) : (
+                        <Text style={styles.subTitle}>{subTitle}</Text>
+                    )}
                 </View>
 
                 <View style={styles.imageTextContainer}>
@@ -40,17 +61,17 @@ const AlarmButtons = ({ id, onDelete, logo = null, title = '', subTitle = '', te
                             <Ionicons name={image} size={size} color={color} style={styles.image} />
                         </View>
                     </Pressable>
-                    <TouchableOpacity activeOpacity={0.7} onPress={(handleStopAlarm)}>
-                        <Ionicons name='close' size={24} color={'red'}/>
+                    <TouchableOpacity activeOpacity={0.7} onPress={handleStopAlarm}>
+                        <Ionicons name='close' size={24} color={'red'} />
                     </TouchableOpacity>
                 </View>
             </View>
 
         </View>
-    )
-}
+    );
+};
 
-export default AlarmButtons
+export default AlarmButtons;
 
 const styles = StyleSheet.create({
     container: {
@@ -81,9 +102,6 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
     },
 
-    // textContainer: {
-    // },
-
     title: {
         fontSize: 18,
         fontWeight: '400',
@@ -93,11 +111,18 @@ const styles = StyleSheet.create({
         fontSize: 16,
     },
 
+    timerText: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: '#0F172A',
+        fontVariant: ['tabular-nums'],
+    },
+
     imageTextContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        // gap: 5,
+        gap: 5,
     },
 
     text: {
@@ -107,15 +132,12 @@ const styles = StyleSheet.create({
 
     imageContainer: {
         borderRadius: 30,
-        // backgroundColor: 'white',
         padding: 5,
     },
 
     image: {
-        // color: '#f59e0b',
         width: 30,
         height: 30,
         borderRadius: 30,
     },
-
-})
+});

@@ -33,10 +33,10 @@ const Alarm = () => {
     const todayStr = new Date().toDateString();
     const targetWater = 2210;
     const [currentWater, setCurrentWater] = useState(0);
-    
+
     const [savedAlarms, setSavedAlarms] = useState([]);
 
-     // 1. Format the date directly from item.id (which is a Date.now() timestamp)
+    // 1. Format the date directly from item.id (which is a Date.now() timestamp)
     const formatDateFromId = (id) => {
         const parsedDate = new Date(Number(id));
         const validDate = isNaN(parsedDate.getTime()) ? new Date() : parsedDate;
@@ -46,7 +46,7 @@ const Alarm = () => {
         const year = validDate.getFullYear();
         return `${day}/${month}/${year}`;
     };
-    
+
     // delete alarm from ui & storage
     // const handleAlarmDelete = async (alarmId) => {
     //     try{
@@ -138,10 +138,14 @@ const Alarm = () => {
                                             image={'hourglass'}
                                             size={26}
                                             color={'#f59e0b'}
+                                            nextTriggerTime={item.nextTriggerTime}
+                                            intervalMs={item.intervalMs}
+                                            intervalMinutes={item.intervalMinutes}
                                             // onDelete={handleAlarmDelete}
+                                        // onDelete={handleAlarmDelete}
                                         />
                                     ))}
-                                    
+
                                     {/* <AlarmButtons logo={alarm} title={'05:00 PM'} subTitle={'Next time'} text={'200ml'} image={'hourglass'} size={26} color={'#f59e0b'} />
 
                                     <AlarmButtons logo={water} title={'03:00 PM'} subTitle={'Water'} text={'200ml'} image={'ellipsis-vertical'} size={22} color={'black'} />

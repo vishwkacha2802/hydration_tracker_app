@@ -41,7 +41,7 @@ const CustomCenterButton = ({ onPress }) => {
 }
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const isDarkMode = useColorScheme() === 'dark-content';
 
   return (
     // <SafeAreaProvider>
@@ -76,8 +76,7 @@ function App() {
 
     // this is the tab navigation for navigating through the tabs in bottom/top
     <SafeAreaProvider>
-      <StatusBar />
-      {/* <HydrationNotification /> */}
+      <StatusBar barStyle={ isDarkMode === 'dark' ? 'light-content' : 'dark-content' }/>
       <NavigationContainer>
         <Tab.Navigator screenOptions={({ route }) => ({
           // tabBarShowLabel: false, // this is to hide the label below the icon

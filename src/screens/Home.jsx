@@ -229,6 +229,18 @@ const Home = () => {
 
     const [selectedHours, setSelectedHours] = useState(0);
     const [selectedMinutes, setSelectedMinutes] = useState(0);
+    const [alarms, setAlarms] = useState([]);
+
+    useEffect(() => {
+        const loadAlarms = async () => {
+            const savedAlarms = await getItem('user_alarms');
+            if (savedAlarms) {
+                setAlarms(savedAlarms);
+            }
+        };
+        loadAlarms();
+    }, []);
+
 
     const handleSaveAlarm = async () => {
 
@@ -262,17 +274,22 @@ const Home = () => {
         const existingAlarms = (await getItem('user_alarms')) || [];
 
         // 4. Create the new interval alarm object
+        const intervalMs = totalMinutes * 60 * 1000;
+
         const newAlarm = {
             id: Date.now().toString(),
             intervalMinutes: totalMinutes,
+            intervalMs: intervalMs,
+            nextTriggerTime: Date.now() + intervalMs, // Exact timestamp when timer hits 00:00
             time: `Every ${formattedInterval}`,
             label: 'Water Reminder',
             amount: amount,
         };
 
-        // 5. Save to AsyncStorage
+        // 5. Save to AsyncStorage & update UI state
         const updatedAlarms = [newAlarm, ...existingAlarms];
         await saveItem('user_alarms', updatedAlarms);
+        setAlarms(updatedAlarms); // Make sure your state updates immediately
 
         // 6. Start the active timer with totalMinutes
         startWaterReminder(totalMinutes, amount);
@@ -764,11 +781,10 @@ const styles = StyleSheet.create({
         borderRadius: 20,
         marginHorizontal: 15,
         alignItems: 'center',
-        gap: 20,
     },
 
     addWaterTitle: {
-        gap: 20,
+        gap: 30,
         flex: 1,
         // paddingRight: 10,
         // justifyContent: 'space-between',
