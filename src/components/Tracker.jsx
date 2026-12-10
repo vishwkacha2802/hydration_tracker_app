@@ -12,8 +12,9 @@ const Tracker = ({currentWater, targetWater}) => {
 
     // const currentWaterTracker = currentWater;
     // const targetWaterTracker = targetWater;
-    const progress = Math.min(currentWater / targetWater, 1);
-    const [ targetedWater, setTargetedWater ] = useState(2000);
+    const [ targetedWater, setTargetedWater ] = useState(targetWater);
+    // const progress = Math.min(currentWater / targetWater, 1);
+    const progress = targetWater > 0 ? Math.min(currentWater / targetedWater, 1) : 0;
 
     const size = 200;
     const thickness = 7;

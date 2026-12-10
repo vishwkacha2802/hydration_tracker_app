@@ -155,6 +155,15 @@ const Home = () => {
         } else {
             setInputError('');
         }
+
+        if ( Number(cleanNumber) > 5000 ) {
+            Alert.alert(
+                'Limit Exceeded',
+                'Daily water target cannot be exceed 5,000 ml.'
+            );
+            return;
+        }
+
         setTempTarget(cleanNumber);
     }
 

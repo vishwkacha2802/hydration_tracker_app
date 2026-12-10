@@ -33,8 +33,11 @@ const CountdownTimer = ({ nextTriggerTime, intervalMs, intervalMinutes, style })
     const formatted = hrs > 0
         ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}`
         : `${pad(mins)}:${pad(secs)}`;
+    // const formatted = hrs > 0
+    //     ? `${pad(hrs)}:${pad(mins)}:${pad(secs)} ${hrs? 'hours' : null}`
+    //     : `${pad(mins)}:${pad(secs)} ${mins ? 'minutes' : null}`;
 
-    return <Text style={style}>{formatted}</Text>;
+    return <Text style={style}>Next in {formatted}</Text>;
 };
 
 

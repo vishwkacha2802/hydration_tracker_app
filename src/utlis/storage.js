@@ -54,5 +54,5 @@ export const removeItem = async (key) => {
 // };
 
 // removeItem('hydration_history');
-// removeItem('user_alarms');
+removeItem('user_alarms');
 // removeItem('daily_water_target');

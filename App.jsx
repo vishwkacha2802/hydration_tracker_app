@@ -76,7 +76,7 @@ function App() {
 
     // this is the tab navigation for navigating through the tabs in bottom/top
     <SafeAreaProvider>
-      <StatusBar barStyle={ isDarkMode === 'dark' ? 'light-content' : 'dark-content' }/>
+      <StatusBar barStyle={ isDarkMode === 'dark-content' ? 'light-content' : 'dark-content' }/>
       <NavigationContainer>
         <Tab.Navigator screenOptions={({ route }) => ({
           // tabBarShowLabel: false, // this is to hide the label below the icon
