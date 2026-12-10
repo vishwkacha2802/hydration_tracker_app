@@ -115,6 +115,23 @@ const Home = () => {
         await saveItem('hydration_history', updatedHistory);
     };
 
+    const confirmDrinkWater = (amount) => {
+        Alert.alert(
+            'Add Water',
+            `Do you want to add ${amount} ml.`,
+            [
+                {
+                    text: 'cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Add',
+                    onPress: () => { handleDrinkWater(amount) },
+                }
+            ]
+        )
+    }
+
     const currentWater = waterHistory[selectedDate] ?? 0;
     const glassCount = Math.floor(currentWater / 200);
     const [targetWater, setTargetWater] = useState(2000); // default value for targetWater
@@ -128,17 +145,30 @@ const Home = () => {
     const [targetWaterModal, setTargetWaterModal] = useState(false);
     const progress = Math.min(currentWater / targetWater, 1);
 
+    const [inputError, setInputError] = useState('');
+
     const handleTargetChange = (text) => {
         const cleanNumber = text.replace(/[^0-9]/g, '');
+
+        if (/[^0-9]/.test(text)) {
+            setInputError('Please enter numbers only.');
+        } else {
+            setInputError('');
+        }
         setTempTarget(cleanNumber);
     }
 
-    const handleSaveTarget = () => {
-        const parsed = parseInt(targetInput, 10);
-        if ( parsed > 0 ) {
-            setTargetWater(parsed);
+    const handleSaveTarget = async () => {
+
+        const parsed = Number(tempTarget);
+        if (parsed > 0) {
+            setTargetWater(parsed); // <-- Updates your state here
+            await saveItem('daily_water_target', String(parsed));
+            setTargetWaterModal(false);
+            Alert.alert('Water Target!', `Daily target set to ${parsed} ml per day`);
+        } else {
+            Alert.alert('Invalid', 'Please enter a valid water target.');
         }
-        setTargetWaterModal(false);
     }
 
     // for alarm 
@@ -196,45 +226,6 @@ const Home = () => {
 
         // setActiveTimerId(timer);
     };
-
-    // const handleSaveAlarm = async () => {
-    //     const chosenOption = intervalOptions.find(opt => opt.minutes === selectedInterval);
-    //     const amount = drinkAmount.trim() || '200ml';
-    //     const parsedAmount = parseInt(drinkAmount, 10) || 200;
-
-    //     const success = await scheduleHydrationReminders(
-    //         selectedInterval,
-    //         8,
-    //         22,
-    //         parsedAmount,
-    //     )
-
-    //     if (!success) return;
-
-    //     // 1. Get existing alarms from AsyncStorage
-    //     const existingAlarms = (await getItem('user_alarms')) || [];
-
-    //     // 2. Create the new interval alarm object
-    //     const newAlarm = {
-    //         id: Date.now().toString(),
-    //         intervalMinutes: selectedInterval,
-    //         time: `Every ${chosenOption.label}`,
-    //         label: 'Water Reminder',
-    //         amount: amount,
-    //     };
-
-    //     // 3. Save to AsyncStorage
-    //     const updatedAlarms = [newAlarm, ...existingAlarms];
-    //     await saveItem('user_alarms', updatedAlarms);
-
-    //     // 4. Start the active timer
-    //     startWaterReminder(selectedInterval, amount);
-
-    //     // 5. Close modal and confirm
-    //     setModalVisible(false);
-    //     Alert.alert('Reminder Active!', `We will remind you every ${chosenOption.label} to drink ${amount}.`);
-    // };
-
 
     const [selectedHours, setSelectedHours] = useState(0);
     const [selectedMinutes, setSelectedMinutes] = useState(0);
@@ -398,16 +389,16 @@ const Home = () => {
                                         Daily Drink Target
                                     </Text>
                                     <Text style={styles.waterSubTitle}>
-                                        {currentWater} ml ({glassCount} Glass {glassCount === 1 ? 'Glass' : 'Glasses'})
+                                        {currentWater} ml ({glassCount} {glassCount === 1 ? 'Glass' : 'Glasses'})
                                     </Text>
                                 </View>
                                 <View style={styles.waterButtons}>
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => handleDrinkWater(200)}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)}>
                                         <Text style={styles.waterButtonText}>
                                             Drink 200 ml
                                         </Text>
                                     </TouchableOpacity>
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => handleDrinkWater(200)}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)}>
                                         <Image source={water} style={styles.waterButtonImage} />
                                     </TouchableOpacity>
                                 </View>
@@ -441,11 +432,11 @@ const Home = () => {
                                         }}
                                     />
 
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true);}} style={{flexDirection: 'row', gap: 5}}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true); }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
                                         <Text style={styles.circleText2} >
                                             {targetWater} ml
                                         </Text>
-                                        <Ionicons name='pencil' size={16} color='#0284C7'/>
+                                        <Ionicons name='pencil' size={16} color='#0284C7' />
                                     </TouchableOpacity>
                                 </View>
                             </View>
@@ -464,20 +455,15 @@ const Home = () => {
 
                                     <TextInput value={tempTarget} keyboardType='numeric' style={styles.input} onChangeText={handleTargetChange} placeholder='e.g. 2500' placeholderTextColor={'gray'} />
 
+                                    {inputError ? (<Text style={styles.errorMessage}>{inputError}</Text>) : null}
+
                                     <View style={styles.modalButtons}>
                                         <TouchableOpacity activeOpacity={0.7} style={styles.cancelBtn} onPress={() => setTargetWaterModal(false)}>
                                             <Text style={styles.cancelText}>
                                                 Cancel
                                             </Text>
                                         </TouchableOpacity>
-                                        <TouchableOpacity activeOpacity={0.6} style={styles.saveBtn} onPress={async () => {
-                                            const parsed = Number(tempTarget);
-                                            if (parsed > 0) {
-                                                setTargetWater(parsed); // <-- Updates your state here
-                                                await saveItem('daily_water_target', String(parsed));
-                                            }
-                                            setTargetWaterModal(false);
-                                        }}>
+                                        <TouchableOpacity activeOpacity={0.6} style={styles.saveBtn} onPress={handleSaveTarget}>
                                             <Text style={styles.saveText}>
                                                 Save Target
                                             </Text>
@@ -500,7 +486,7 @@ const Home = () => {
 
                                 {/* Popup Modal to Enter Alarm Details */}
                                 <Modal visible={modalVisible} transparent={true} animationType="slide">
-                                    <View style={styles.modalOverlay}>
+                                    <KeyboardAvoidingView behavior='padding' style={styles.modalOverlay}>
                                         <View style={styles.modalBox}>
                                             <Text style={styles.modalTitle}>Set New Reminder</Text>
 
@@ -540,7 +526,7 @@ const Home = () => {
                                             </TouchableOpacity> */}
                                             </View>
                                         </View>
-                                    </View>
+                                    </KeyboardAvoidingView>
                                 </Modal>
                             </View>
                         </View>
@@ -784,6 +770,7 @@ const styles = StyleSheet.create({
     addWaterTitle: {
         gap: 20,
         flex: 1,
+        // paddingRight: 10,
         // justifyContent: 'space-between',
     },
 
@@ -1013,4 +1000,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginVertical: 15,
     },
+
+    errorMessage: {
+        color: '#FF3B30',
+        fontSize: 12,
+        marginTop: 4,
+        marginBottom: 8,
+    },
+
 })
