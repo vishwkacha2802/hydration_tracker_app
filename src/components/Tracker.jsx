@@ -75,7 +75,7 @@ const Tracker = ({ currentWater, targetWater }) => {
                 </Text>
             </View>
 
-            <View style={{ position: 'absolute', marginTop: 250, }}>
+            <View style={ styles.additionWaterTracker }>
                 {extraWater > 0 && (
                     <Text >
                         +{extraWater} ml extra water.
@@ -135,5 +135,10 @@ const styles = StyleSheet.create({
     image: {
         width: 20,
         height: 20,
+    },
+
+    additionWaterTracker: {
+        position: 'absolute', 
+        marginTop: 250,
     },
 })
