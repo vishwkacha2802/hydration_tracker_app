@@ -294,7 +294,7 @@ const Home = () => {
             label: 'Water Reminder',
             amount: amount,
         };
-
+        
         // 5. Save to AsyncStorage & update UI state
         const updatedAlarms = [newAlarm, ...existingAlarms];
         await saveItem('user_alarms', updatedAlarms);
@@ -468,7 +468,7 @@ const Home = () => {
                                         </TouchableOpacity>
                                     </View>
                                 </View>
-                                
+
                             </View>
                         </View>
 
@@ -537,7 +537,7 @@ const Home = () => {
                                             <TextInput
                                                 keyboardType='numeric'
                                                 style={styles.input}
-                                                value={drinkAmount}
+                                                // value={drinkAmount}
                                                 onChangeText={setDrinkAmount}
                                                 placeholder="200ml"
                                                 placeholderTextColor={'gray'}

@@ -73,10 +73,15 @@ export const scheduleHydrationReminders = async (
 
         // if (targetHour * 60 + targetMinute > sleepHour * 60) break;
 
+        // const formatedTime = triggerDate.toLocaleTimeString([], {
+        //     hour: '2-digit',
+        //     minute: '2-digit',
+        // }); 
+
         await notifee.createTriggerNotification(
             {
                 id: `hydration_${i}_${triggerDate.getHours()}_${triggerDate.getMinutes()}`,
-                title: 'Time to Hydrate 💧',
+                title: `Time to Hydrate 💧 ${triggerDate.getHours()}:${triggerDate.getMinutes()}`,
                 body: `Drink ${cupSizeMl}ml of water to stay on track!`,
                 android: {
                     channelId,
