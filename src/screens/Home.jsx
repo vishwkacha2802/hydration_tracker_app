@@ -260,10 +260,33 @@ const Home = () => {
             return;
         }
 
+        const existingAlarms = (await getItem('user_alarms')) || [];
+
+        if (existingAlarms.length > 0) {
+            Alert.alert(
+                'Existing Reminder Found!',
+                'You already have an active water reminder. Do you want to update it with these new reminder settings?',
+                [
+                    {
+                        text: 'cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: 'Update',
+                        onPress: () => proceedWithSaving(totalMinutes, existingAlarms, true),
+                    }
+                ]
+            );
+        } else {
+            proceedWithSaving(totalMinutes, existingAlarms, false)
+        }
+    };
+
+    const proceedWithSaving = async ( totalMinutes, existingAlarms, isUpdate ) => {
+
         const amount = drinkAmount.trim() || '200ml';
         const parsedAmount = parseInt(drinkAmount, 10) || 200;
 
-        // 1. Pass selectedHours and selectedMinutes directly from TimeWheelPicker
         const success = await scheduleHydrationReminders(
             selectedHours,
             selectedMinutes,
@@ -279,14 +302,11 @@ const Home = () => {
         const minPart = selectedMinutes > 0 ? `${selectedMinutes} min${selectedMinutes > 1 ? 's' : ''}` : '';
         const formattedInterval = [hourPart, minPart].filter(Boolean).join(' ');
 
-        // 3. Get existing alarms from AsyncStorage
-        const existingAlarms = (await getItem('user_alarms')) || [];
-
         // 4. Create the new interval alarm object
         const intervalMs = totalMinutes * 60 * 1000;
 
-        const newAlarm = {
-            id: Date.now().toString(),
+        const alarmData = {
+            id: isUpdate ? existingAlarms[0].id : Date.now().toString(),
             intervalMinutes: totalMinutes,
             intervalMs: intervalMs,
             nextTriggerTime: Date.now() + intervalMs, // Exact timestamp when timer hits 00:00
@@ -294,11 +314,17 @@ const Home = () => {
             label: 'Water Reminder',
             amount: amount,
         };
-        
-        // 5. Save to AsyncStorage & update UI state
-        const updatedAlarms = [newAlarm, ...existingAlarms];
+
+        let updatedAlarms;
+
+        if ( isUpdate ) {
+            updatedAlarms = [ alarmData, ...existingAlarms.slice(1) ];
+        } else {
+            updatedAlarms = [ alarmData, ...existingAlarms ];
+        }
+
         await saveItem('user_alarms', updatedAlarms);
-        setAlarms(updatedAlarms); // Make sure your state updates immediately
+        setAlarms(updatedAlarms); 
 
         // 6. Start the active timer with totalMinutes
         startWaterReminder(totalMinutes, amount);
@@ -306,10 +332,12 @@ const Home = () => {
         // 7. Close modal and confirm
         setModalVisible(false);
         Alert.alert(
-            'Reminder Active!',
+            isUpdate ? 'Reminder Updated!' : 'Reminder Active!',
             `We will remind you every ${formattedInterval} to drink ${amount}.`
         );
     };
+
+
 
     const [wakeHour, setWakeHour] = useState(7);
     const [sleepHour, setSleepHour] = useState(10);

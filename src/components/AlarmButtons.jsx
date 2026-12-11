@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, Pressable, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, Pressable, TouchableOpacity, Alert } from 'react-native';
 import React from 'react';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { stopAllReminders } from '../services/HydrationNotification';
@@ -31,6 +31,24 @@ const AlarmButtons = ({
             onDelete(id);
         }
     };
+
+    const confirmDelete = () => {
+        Alert.alert(
+            'Confirm Delete!',
+            'Do you want to delete this reminder ?',
+            [
+                {
+                    text: 'cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'confirm',
+                    style: 'destructive',
+                    onPress: handleStopAlarm,
+                }
+            ]
+        );
+    }
 
     return (
         <View style={styles.container}>
@@ -67,7 +85,7 @@ const AlarmButtons = ({
                             <Ionicons name={image} size={size} color={color} style={styles.image} />
                         </View>
                     </Pressable>
-                    <TouchableOpacity activeOpacity={0.7} onPress={handleStopAlarm}>
+                    <TouchableOpacity activeOpacity={0.7} onPress={confirmDelete}>
                         <Ionicons name='close' size={24} color={'red'} />
                     </TouchableOpacity>
                 </View>
