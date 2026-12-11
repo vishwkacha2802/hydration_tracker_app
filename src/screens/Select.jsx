@@ -94,9 +94,6 @@ const Select = () => {
                                 <Buttons image={milk} title={'Milk'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
                                 <Buttons image={juice} title={'Juice'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
                             </View>
-
-                            <View style={styles.buttonContainer}>
-                            </View>
                         </View>
 
                     </View>
