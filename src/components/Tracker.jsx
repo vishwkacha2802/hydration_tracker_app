@@ -8,13 +8,14 @@ import { getItem } from '../utlis/storage.js';
 // const waterDroplet = require('../assets/images/waterDroplet.png');
 // const heart = require('../assets/images/heart.png');
 
-const Tracker = ({currentWater, targetWater}) => {
+const Tracker = ({ currentWater, targetWater }) => {
 
     // const currentWaterTracker = currentWater;
     // const targetWaterTracker = targetWater;
-    const [ targetedWater, setTargetedWater ] = useState(targetWater);
+    const [targetedWater, setTargetedWater] = useState(targetWater);
     // const progress = Math.min(currentWater / targetWater, 1);
     const progress = targetWater > 0 ? Math.min(currentWater / targetedWater, 1) : 0;
+    const extraWater = currentWater > targetedWater ? currentWater - targetedWater: 0;
 
     const size = 200;
     const thickness = 7;
@@ -30,7 +31,7 @@ const Tracker = ({currentWater, targetWater}) => {
         useCallback(() => {
             const fetchTarget = async () => {
                 const savedTarget = await getItem('daily_water_target');
-                if( savedTarget ) {
+                if (savedTarget) {
                     setTargetedWater(String(savedTarget));
                 }
             };
@@ -39,10 +40,10 @@ const Tracker = ({currentWater, targetWater}) => {
     );
 
     return (
-        <View style={ styles.progress }>
+        <View style={styles.progress}>
             {/* <Image source={heart} style={ styles.image } /> */}
             <Progress.Circle
-            style={ styles.progressBar }
+                style={styles.progressBar}
                 size={size}
                 progress={progress}
                 endAngle={0.75}
@@ -72,6 +73,14 @@ const Tracker = ({currentWater, targetWater}) => {
                     {/* 800/2210ml */}
                     {currentWater} / {targetedWater}
                 </Text>
+            </View>
+
+            <View style={{ position: 'absolute', marginTop: 250, }}>
+                {extraWater > 0 && (
+                    <Text >
+                        +{extraWater} ml extra water.
+                    </Text>
+                )}
             </View>
 
             {/* <Image source={waterDroplet} style={ styles.image } /> */}
