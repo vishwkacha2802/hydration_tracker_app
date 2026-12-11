@@ -46,7 +46,7 @@ const TimeWheelPicker = ({ hours = 1, minutes = 0, onTimeChange }) => {
             return '0 minutes';
         }
 
-        return parts.join ('and');
+        return parts.join (' and ');
     }
 
     return (

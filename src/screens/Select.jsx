@@ -69,12 +69,10 @@ const Select = () => {
                             <Tracker currentWater={currentWater} targetWater={targetWater} />
 
                             <View style={styles.waterButtons}>
-                                <TouchableOpacity activeOpacity={0.7} onPress={() => handleAddDrink(200)}>
+                                <TouchableOpacity activeOpacity={0.7} onPress={() => handleAddDrink(200)} style={ styles.waterButtonsHolder }>
                                     <Text style={styles.waterButtonText}>
                                         Drink 200ml
                                     </Text>
-                                </TouchableOpacity>
-                                <TouchableOpacity activeOpacity={0.7} onPress={() => handleAddDrink(200)}>
                                     <Image source={water} style={styles.waterButtonImage} />
                                 </TouchableOpacity>
                             </View>
@@ -132,9 +130,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
+    waterButtonsHolder: {
+        flexDirection: 'row',
+        backgroundColor: '#ADE8F4',
+        borderRadius: 30,
+        alignItems: 'center',
+        paddingRight: 10,
+    },
+
     waterButtonText: {
         borderRadius: 30,
-        backgroundColor: '#ADE8F4',
         padding: 10,
         fontSize: 18,
     },

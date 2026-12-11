@@ -156,7 +156,7 @@ const Home = () => {
             setInputError('');
         }
 
-        if ( Number(cleanNumber) > 5000 ) {
+        if (Number(cleanNumber) > 5000) {
             Alert.alert(
                 'Limit Exceeded',
                 'Daily water target cannot be exceed 5,000 ml.'
@@ -334,7 +334,7 @@ const Home = () => {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} edges={['top']}>
             <KeyboardAvoidingView style={{ flex: 1 }}>
                 <ScrollView
                     contentContainerStyle={{ flexGrow: 1, paddingBottom: 20 }} showVerticalScrollIndicator={false}
@@ -411,60 +411,64 @@ const Home = () => {
                         <View style={styles.addWater}>
                             <View style={styles.addWaterTitle}>
                                 <View>
-                                    <Text style={styles.waterTitle}>
+                                    <Text numberOfLines={1} style={styles.waterTitle}>
                                         Daily Drink Target
                                     </Text>
                                     <Text style={styles.waterSubTitle}>
-                                        {currentWater} ml ({glassCount} {glassCount === 1 ? 'Glass' : 'Glasses'})
+                                        {/* {currentWater} ml  */}
+                                        {glassCount} {glassCount === 1 ? 'Glass' : 'Glasses'}
                                     </Text>
                                 </View>
                                 <View style={styles.waterButtons}>
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)}>
+                                    <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)} style={styles.waterButtonHandler}>
                                         <Text style={styles.waterButtonText}>
                                             Drink 200 ml
                                         </Text>
+                                        <Image source={water} style={styles.waterButtonImage} />
                                     </TouchableOpacity>
                                     <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)}>
-                                        <Image source={water} style={styles.waterButtonImage} />
                                     </TouchableOpacity>
                                 </View>
                             </View>
-                            <View style={styles.circleContainer}>
+                            <View style={styles.progressContainer}>
 
-                                <Progress.Circle
-                                    // style={ styles.progressBar }
-                                    size={150}
-                                    progress={progress}
-                                    // endAngle={0.75}
-                                    color='#48cae4'
-                                    unfilledColor='#ade8f4'
-                                    borderWidth={0}
-                                    thickness={10}
-                                    textStyle={styles.waterText}
-                                    strokeCap='round'
-                                // formatText={() => `${currentWater}/${targetWater}`}
-                                />
-
-                                <View style={styles.circle}>
-                                    <Text style={styles.circleText1}>
-                                        {currentWater} ml
-                                    </Text>
-                                    <View
-                                        style={{
-                                            height: 1,
-                                            width: '100%',
-                                            backgroundColor: colors.gray[200],
-                                            marginVertical: 2,
-                                        }}
+                                <View style={styles.circleContainer}>
+                                    <Progress.Circle
+                                        style={styles.progressBar}
+                                        size={150}
+                                        progress={progress}
+                                        // endAngle={0.75}
+                                        color='#48cae4'
+                                        unfilledColor='#ade8f4'
+                                        borderWidth={0}
+                                        thickness={10}
+                                        textStyle={styles.waterText}
+                                        strokeCap='round'
+                                    // formatText={() => `${currentWater}/${targetWater}`}
                                     />
 
-                                    <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true); }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
-                                        <Text style={styles.circleText2} >
-                                            {targetWater} ml
+                                    <View style={styles.circle}>
+                                        <Text style={styles.circleText1}>
+                                            {currentWater} ml
                                         </Text>
-                                        <Ionicons name='pencil' size={16} color='#0284C7' />
-                                    </TouchableOpacity>
+                                        <View
+                                            style={{
+                                                height: 1,
+                                                width: '100%',
+                                                backgroundColor: colors.gray[200],
+                                                marginVertical: 2,
+                                            }}
+                                        />
+
+                                        <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true); }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+                                            <Text style={styles.circleText2} >
+                                                {targetWater} ml
+                                            </Text>
+                                            <Ionicons name='pencil' size={16} color='#0284C7' />
+                                        </TouchableOpacity>
+                                    </View>
                                 </View>
+                                
                             </View>
                         </View>
 
@@ -531,10 +535,12 @@ const Home = () => {
 
                                             <Text style={styles.inputLabel}>Water Amount</Text>
                                             <TextInput
+                                                keyboardType='numeric'
                                                 style={styles.input}
                                                 value={drinkAmount}
                                                 onChangeText={setDrinkAmount}
                                                 placeholder="200ml"
+                                                placeholderTextColor={'gray'}
                                             />
 
                                             <View style={styles.modalButtons}>
@@ -784,7 +790,7 @@ const styles = StyleSheet.create({
     addWater: {
         flex: 1,
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        // justifyContent: 'space-between',
         padding: 20,
         backgroundColor: '#D6F3FA',
         borderRadius: 20,
@@ -793,14 +799,15 @@ const styles = StyleSheet.create({
     },
 
     addWaterTitle: {
-        gap: 30,
+        gap: 50,
         flex: 1,
+        // marginRight: 27,
         // paddingRight: 10,
         // justifyContent: 'space-between',
     },
 
     waterTitle: {
-        fontSize: 25,
+        fontSize: 23,
         fontWeight: '500',
     },
 
@@ -815,6 +822,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
 
+    waterButtonHandler: {
+        flexDirection: 'row',
+        backgroundColor: '#ADE8F4',
+        borderRadius: 30,
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingRight: 10,
+    },
+
     waterButtonText: {
         borderRadius: 30,
         backgroundColor: '#ADE8F4',
@@ -826,7 +842,7 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 30,
-        padding: 10,
+        // paddingRight: 10,
     },
 
     waterImage: {
@@ -837,9 +853,19 @@ const styles = StyleSheet.create({
         transform: [{ rotate: '-45deg' }],
     },
 
+    progressContainer: {
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+
+    additionalProgress: {
+        marginTop: 8,
+    },
+
     circleContainer: {
-        // flex: 1,
-        // margin: 10,
+        width: 110,
+        height: 110,
         marginRight: 20,
         alignItems: 'center',
         justifyContent: 'center',
@@ -855,6 +881,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 30,
         paddingVertical: 35,
+        // marginLeft: 190,
     },
 
     circleText1: {
@@ -869,6 +896,8 @@ const styles = StyleSheet.create({
 
     progressBar: {
         zIndex: 20,
+        position: 'absolute',
+        // paddingLeft: 190,
     },
 
     waterText: {
