@@ -1,9 +1,10 @@
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View, Pressable, Image, TouchableOpacity } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View, Alert, Image, TouchableOpacity } from 'react-native';
 import React, { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../assets/theme/colors.js';
 import { saveItem, getItem, removeItem } from '../utlis/storage.js';
+// import Alert from 'react-native';
 
 // images
 const water = require('../assets/images/water.png');
@@ -19,8 +20,6 @@ import Header from '../components/Header.jsx';
 import Buttons from '../components/Buttons.jsx';
 import Tracker from '../components/Tracker.jsx';
 import Footer from '../components/Footer.jsx';
-import { Lambda } from 'lucide-react';
-
 
 const Select = () => {
     
@@ -54,6 +53,24 @@ const Select = () => {
         await saveItem('hydration_history', updatedHistory);
     }
 
+    const confirmDrinkWater = (amount) => {
+        Alert.alert(
+            'Add Water',
+            `Do you want to add ${amount} ml.`,
+            [
+                {
+                    text: 'cancel',
+                    style: 'cancel',
+                },
+                {
+                    text: 'Add',
+                    onPress: () => {handleAddDrink(amount)},
+                    
+                }
+            ]
+        )
+    }
+
     const currentWater = waterHistory[todayStr] ?? 0;
 
     return (
@@ -69,7 +86,7 @@ const Select = () => {
                             <Tracker currentWater={currentWater} targetWater={targetWater} />
 
                             <View style={styles.waterButtons}>
-                                <TouchableOpacity activeOpacity={0.7} onPress={() => handleAddDrink(200)} style={ styles.waterButtonsHolder }>
+                                <TouchableOpacity activeOpacity={0.7} onPress={() => confirmDrinkWater(200)} style={ styles.waterButtonsHolder }>
                                     <Text style={styles.waterButtonText}>
                                         Drink 200ml
                                     </Text>
@@ -84,15 +101,15 @@ const Select = () => {
                             </Text>
 
                             <View style={styles.buttonContainer}>
-                                <Buttons image={water} title={'Water'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
-                                <Buttons image={kompot} title={'Kompot'} text={'150 ML'} onPress={() => handleAddDrink(150)} />
-                                <Buttons image={coffee} title={'Coffee'} text={'100 ML'} onPress={() => handleAddDrink(100)} />
+                                <Buttons image={water} title={'Water'} text={'200 ML'} onPress={() => confirmDrinkWater(200)} />
+                                <Buttons image={kompot} title={'Kompot'} text={'150 ML'} onPress={() => confirmDrinkWater(150)} />
+                                <Buttons image={coffee} title={'Coffee'} text={'100 ML'} onPress={() => confirmDrinkWater(100)} />
                             </View>
 
                             <View style={styles.buttonContainer}>
-                                <Buttons image={wine} title={'Wine'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
-                                <Buttons image={milk} title={'Milk'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
-                                <Buttons image={juice} title={'Juice'} text={'200 ML'} onPress={() => handleAddDrink(200)} />
+                                <Buttons image={wine} title={'Wine'} text={'200 ML'} onPress={() => confirmDrinkWater(200)} />
+                                <Buttons image={milk} title={'Milk'} text={'200 ML'} onPress={() => confirmDrinkWater(200)} />
+                                <Buttons image={juice} title={'Juice'} text={'200 ML'} onPress={() => confirmDrinkWater(200)} />
                             </View>
                         </View>
 
