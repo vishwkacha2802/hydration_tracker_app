@@ -1,4 +1,5 @@
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View, TouchableOpacity, TextInput, Modal, Alert } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View, TextInput, Modal, Alert } from 'react-native';
+// import { TouchableOpacity } from 'react-native-gesture-handler';
 import React, { useState, useEffect, useCallback } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -135,10 +136,10 @@ const Home = () => {
     const currentWater = waterHistory[selectedDate] ?? 0;
     const glassCount = Math.floor(currentWater / 200);
     const [targetWater, setTargetWater] = useState(2000); // default value for targetWater
-    const [tempTarget, setTempTarget] = useState(''); // stores the target value in this for updating the value into the ui at last 
+    const [tempTarget, setTempTarget] = useState(0); // stores the target value in this for updating the value into the ui at last 
 
     const OpenModal = () => {
-        setTempTarget(String(targetWater));
+        setTempTarget(targetWater);
         setTargetWaterModal(true);
     }
 
@@ -186,8 +187,67 @@ const Home = () => {
     // const [selectedInterval, setSelectedInterval] = useState(60);
     const [activeTimerId, setActiveTimerId] = useState(null);
 
+    const [wakeHour, setWakeHour] = useState(null);
+    const [sleepHour, setSleepHour] = useState(null);
     const [wakeModalVisible, setWakeModalVisible] = useState(false);
     const [sleepModalVisible, setSleepModalVisible] = useState(false);
+
+    useEffect(() => {
+        const loadSetHours = async () => {
+            const savedWake = await getItem('wake_hour');
+            const savedSleep = await getItem('sleep_hour');
+            if ( savedWake ) setWakeHour(savedWake);
+            if ( savedSleep ) setSleepHour(savedSleep);
+        };
+        loadSetHours();
+    }, []);
+
+    const handleSaveWakeHour = async () => {
+        await saveItem('wake_hour', wakeHour);
+        setWakeModalVisible(false);
+        Alert.alert(
+            'Wake Hour Set!',
+            `Wake Hour set at ${wakeHour} AM`
+        )
+    };
+
+
+    const handleSaveSleepHour = async () => {
+        await saveItem('sleep_hour', sleepHour);
+        setSleepModalVisible(false);
+        Alert.alert(
+            'Sleep Hour Set!',
+            `Sleep Hour set at ${sleepHour} PM`
+        )
+    };
+
+    const remindSetHours = () => {
+        if (!wakeHour) {
+            Alert.alert(
+                'Add Wake Hour!',
+                'Please add wake hour.',
+                [
+                    {
+                        text: 'okay',
+                        onPress: () => { setModalVisible(false) },
+                    }
+                ]
+            )
+        } else if (!sleepHour) {
+            Alert.alert(
+                'Add Sleep Hour!',
+                'Please add sleep hour.',
+                [
+                    {
+                        text: 'okay',
+                        onPress: () => { setModalVisible(false) },
+                    }
+                ]
+            )
+        } else {
+            setModalVisible(true);
+        }
+    }
 
     // const intervalOptions = [
     //     { label: '30min', minutes: 30 },
@@ -251,6 +311,7 @@ const Home = () => {
     }, []);
 
 
+
     const handleSaveAlarm = async () => {
 
         const totalMinutes = (selectedHours * 60) + selectedMinutes;
@@ -282,7 +343,7 @@ const Home = () => {
         }
     };
 
-    const proceedWithSaving = async ( totalMinutes, existingAlarms, isUpdate ) => {
+    const proceedWithSaving = async (totalMinutes, existingAlarms, isUpdate) => {
 
         const amount = drinkAmount.trim() || '200ml';
         const parsedAmount = parseInt(drinkAmount, 10) || 200;
@@ -317,14 +378,14 @@ const Home = () => {
 
         let updatedAlarms;
 
-        if ( isUpdate ) {
-            updatedAlarms = [ alarmData, ...existingAlarms.slice(1) ];
+        if (isUpdate) {
+            updatedAlarms = [alarmData, ...existingAlarms.slice(1)];
         } else {
-            updatedAlarms = [ alarmData, ...existingAlarms ];
+            updatedAlarms = [alarmData, ...existingAlarms];
         }
 
         await saveItem('user_alarms', updatedAlarms);
-        setAlarms(updatedAlarms); 
+        setAlarms(updatedAlarms);
 
         // 6. Start the active timer with totalMinutes
         startWaterReminder(totalMinutes, amount);
@@ -335,30 +396,6 @@ const Home = () => {
             isUpdate ? 'Reminder Updated!' : 'Reminder Active!',
             `We will remind you every ${formattedInterval} to drink ${amount}.`
         );
-    };
-
-
-
-    const [wakeHour, setWakeHour] = useState(7);
-    const [sleepHour, setSleepHour] = useState(10);
-
-    const handleSaveWakeHour = async () => {
-        await saveItem('wake_hour', wakeHour);
-        setWakeModalVisible(false);
-        Alert.alert(
-            'Wake Hour Set!',
-            `Wake Hour set at ${wakeHour} AM`
-        )
-    };
-
-
-    const handleSaveSleepHour = async () => {
-        await saveItem('sleep_hour', sleepHour);
-        setSleepModalVisible(false);
-        Alert.alert(
-            'Sleep Hour Set!',
-            `Sleep Hour set at ${sleepHour} PM`
-        )
     };
 
     return (
@@ -488,7 +525,7 @@ const Home = () => {
                                             }}
                                         />
 
-                                        <TouchableOpacity activeOpacity={0.7} onPress={() => { setTempTarget(String(targetWater)); setTargetWaterModal(true); }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center' }}>
+                                        <TouchableOpacity activeOpacity={0.7} onPress={() => { OpenModal }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center', zIndex: 10 }}>
                                             <Text style={styles.circleText2} >
                                                 {targetWater} ml
                                             </Text>
@@ -500,7 +537,7 @@ const Home = () => {
                             </View>
                         </View>
 
-                        <Modal visible={targetWaterModal} transparent={true} animationType='slide'>
+                        <Modal visible={targetWaterModal} transparent={true} animationType='slide' style={{ zIndex: 20 }}>
                             <View style={styles.modalOverlay}>
                                 <View style={styles.modalBox}>
                                     <Text style={styles.modalTitle}>
@@ -537,7 +574,7 @@ const Home = () => {
                                     Add Reminders Here
                                 </Text>
                                 <View>
-                                    <TouchableOpacity style={styles.addAlarmBtn} onPress={() => setModalVisible(true)}>
+                                    <TouchableOpacity style={styles.addAlarmBtn} onPress={() => remindSetHours(true)}>
                                         <Text style={styles.addAlarmBtnText}>+ Set Water Alarm</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -593,9 +630,14 @@ const Home = () => {
 
                         <View style={styles.hoursSelector}>
                             <View>
-                                <Text style={styles.columnText}>
-                                    Add Wake Hour
-                                </Text>
+                                <View style={styles.hours}>
+                                    <Text style={styles.columnText}>
+                                        Add Wake Hour
+                                    </Text>
+                                    <Text style={{ fontWeight: '400', fontSize: 14 }}>
+                                        Wake Hour: {wakeHour ? `${wakeHour}` : 'Not Set Yet'}
+                                    </Text>
+                                </View>
 
                                 <View>
                                     <TouchableOpacity style={styles.saveHourBtn} onPress={() => setWakeModalVisible(true)}>
@@ -627,9 +669,14 @@ const Home = () => {
 
                         <View style={styles.hoursSelector}>
                             <View>
-                                <Text style={styles.columnText}>
-                                    Add Sleep Hour
-                                </Text>
+                                <View style={styles.hours}>
+                                    <Text style={styles.columnText}>
+                                        Add Sleep Hour
+                                    </Text>
+                                    <Text style={{ fontWeight: '400', fontSize: 14 }}>
+                                        Sleep Hour: {sleepHour ? `${sleepHour}` : 'Note Set Yet'}
+                                    </Text>
+                                </View>
 
                                 <View style={styles.button}>
                                     <TouchableOpacity style={styles.saveHourBtn} onPress={() => setSleepModalVisible(true)}>
@@ -960,6 +1007,7 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0,0,0,0.4)',
         justifyContent: 'center',
         alignItems: 'center',
+        zIndex: 10,
     },
 
     modalBox: {
@@ -1068,8 +1116,12 @@ const styles = StyleSheet.create({
         padding: 20,
     },
 
-    columnText: {
+    hours: {
         paddingLeft: 10,
+    },
+
+    columnText: {
+        // paddingLeft: 10,
         fontWeight: '600',
         fontSize: 16,
     },
