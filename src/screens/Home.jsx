@@ -139,7 +139,7 @@ const Home = () => {
     const [tempTarget, setTempTarget] = useState(0); // stores the target value in this for updating the value into the ui at last 
 
     const OpenModal = () => {
-        setTempTarget(targetWater);
+        setTempTarget(String(targetWater));
         setTargetWaterModal(true);
     }
 
@@ -499,6 +499,7 @@ const Home = () => {
 
                                 <View style={styles.circleContainer}>
                                     <Progress.Circle
+                                        pointerEvents="none"
                                         style={styles.progressBar}
                                         size={150}
                                         progress={progress}
@@ -525,7 +526,7 @@ const Home = () => {
                                             }}
                                         />
 
-                                        <TouchableOpacity activeOpacity={0.7} onPress={() => { OpenModal }} style={{ flexDirection: 'row', gap: 5, alignItems: 'center', zIndex: 10 }}>
+                                        <TouchableOpacity activeOpacity={0.7} onPress = {OpenModal } style={{ flexDirection: 'row', gap: 5, alignItems: 'center', zIndex: 10 }}>
                                             <Text style={styles.circleText2} >
                                                 {targetWater} ml
                                             </Text>
@@ -957,6 +958,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 30,
         paddingVertical: 35,
         // marginLeft: 190,
+        zIndex: 1,
     },
 
     circleText1: {
