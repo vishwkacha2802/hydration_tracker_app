@@ -196,28 +196,42 @@ const Home = () => {
         const loadSetHours = async () => {
             const savedWake = await getItem('wake_hour');
             const savedSleep = await getItem('sleep_hour');
-            if ( savedWake ) setWakeHour(savedWake);
-            if ( savedSleep ) setSleepHour(savedSleep);
+            if (savedWake) setWakeHour(savedWake);
+            if (savedSleep) setSleepHour(savedSleep);
         };
         loadSetHours();
     }, []);
 
     const handleSaveWakeHour = async () => {
-        await saveItem('wake_hour', wakeHour);
+        const numericHour = Number(wakeHour);
+
+        if (isNaN(numericHour) || numericHour < 1 || numericHour > 12) {
+            Alert.alert('Invalid time', 'Please enter a valid hour between 1 and 12.');
+            return;
+        }
+
+        await saveItem('wake_hour', numericHour);
         setWakeModalVisible(false);
         Alert.alert(
             'Wake Hour Set!',
-            `Wake Hour set at ${wakeHour} AM`
-        )
+            `Wake Hour set at ${numericHour} AM`
+        );
     };
 
 
     const handleSaveSleepHour = async () => {
-        await saveItem('sleep_hour', sleepHour);
+        const numericHour = Number(sleepHour);
+
+        if (isNaN(numericHour) || numericHour < 1 || numericHour > 12) {
+            Alert.alert('Invalid time', 'Please enter a valid hour between 1 and 12.');
+            return;
+        }
+
+        await saveItem('sleep_hour', numericHour);
         setSleepModalVisible(false);
         Alert.alert(
             'Sleep Hour Set!',
-            `Sleep Hour set at ${sleepHour} PM`
+            `Sleep Hour set at ${numericHour} PM`
         )
     };
 
@@ -270,30 +284,6 @@ const Home = () => {
         if (activeTimerId) {
             clearInterval(activeTimerId);
         }
-
-        // this is used for poping up a message of drinking water while the app is open 
-        // const milliseconds = minutes * 60 * 1000;
-        // // To test quickly without waiting 30 mins, temporarily use:
-        // // const milliseconds = 10000; // 10 seconds
-
-        // const timer = setInterval(() => {
-        //     Alert.alert(
-        //         '💧 Time to Hydrate!',
-        //         `It has been ${minutes} mins. Drink ${amount} of water!`,
-        //         [
-        //             { text: 'Snooze', style: 'cancel' },
-        //             {
-        //                 text: `Drink ${amount}`,
-        //                 onPress: () => {
-        //                     const numericAmount = parseInt(amount, 10) || 200;
-        //                     handleDrinkWater(numericAmount);
-        //                 }
-        //             },
-        //         ]
-        //     );
-        // }, milliseconds);
-
-        // setActiveTimerId(timer);
     };
 
     const [selectedHours, setSelectedHours] = useState(0);
@@ -480,7 +470,6 @@ const Home = () => {
                                         Daily Drink Target
                                     </Text>
                                     <Text style={styles.waterSubTitle}>
-                                        {/* {currentWater} ml  */}
                                         {glassCount} {glassCount === 1 ? 'Glass' : 'Glasses'}
                                     </Text>
                                 </View>
@@ -526,7 +515,7 @@ const Home = () => {
                                             }}
                                         />
 
-                                        <TouchableOpacity activeOpacity={0.7} onPress = {OpenModal } style={{ flexDirection: 'row', gap: 5, alignItems: 'center', zIndex: 10 }}>
+                                        <TouchableOpacity activeOpacity={0.7} onPress={OpenModal} style={{ flexDirection: 'row', gap: 5, alignItems: 'center', zIndex: 10 }}>
                                             <Text style={styles.circleText2} >
                                                 {targetWater} ml
                                             </Text>
@@ -571,9 +560,13 @@ const Home = () => {
 
                         <View style={styles.reminderContainer}>
                             <View>
-                                <Text style={styles.columnText}>
-                                    Add Reminders Here
-                                </Text>
+                                <View>
+                                    <Text style={styles.columnText}>
+                                        Add Reminders Here
+                                    </Text>
+                                    {/* <Text>
+                                    </Text> */}
+                                </View>
                                 <View>
                                     <TouchableOpacity style={styles.addAlarmBtn} onPress={() => remindSetHours(true)}>
                                         <Text style={styles.addAlarmBtnText}>+ Set Water Alarm</Text>
@@ -619,9 +612,6 @@ const Home = () => {
                                                 <TouchableOpacity style={styles.saveBtn} onPress={handleSaveAlarm}>
                                                     <Text style={styles.saveText}>Start Timer</Text>
                                                 </TouchableOpacity>
-                                                {/* <TouchableOpacity onPress={stopAllReminders} style={styles.stopButton}>
-                                                <Text style={styles.stopButtonText}>Stop Hydration Reminders</Text>
-                                            </TouchableOpacity> */}
                                             </View>
                                         </View>
                                     </KeyboardAvoidingView>
@@ -1120,6 +1110,9 @@ const styles = StyleSheet.create({
 
     hours: {
         paddingLeft: 10,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
     },
 
     columnText: {
