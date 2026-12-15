@@ -300,8 +300,6 @@ const Home = () => {
         loadAlarms();
     }, []);
 
-
-
     const handleSaveAlarm = async () => {
 
         const totalMinutes = (selectedHours * 60) + selectedMinutes;
